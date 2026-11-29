@@ -118,7 +118,24 @@ function AdminOrdersContent() {
   }
 
   const handleApproveAndSend = async (group: any[]) => {
+    // ✅ ۱. اعتبارسنجی قیمت‌ها قبل از هر عملیاتی
+    for (const order of group) {
+      for (const item of order.order_items) {
+        if (item.item_status === 'available' && editedPrices[item.id] !== undefined) {
+          const priceStr = editedPrices[item.id];
+          const parsedPrice = parsePrice(priceStr);
+          
+          // اگر کادر خالی بود یا قیمت صفر شد یا نامعتبر بود
+          if (!priceStr || priceStr.trim() === '' || parsedPrice <= 0) {
+            alert('خطا: قیمت جدید محصول نمی‌تواند خالی یا صفر باشد. لطفاً قیمت را درست وارد کنید.');
+            return; // توقف عملیات
+          }
+        }
+      }
+    }
+
     if (!confirm('آیا از تایید موجودی و ارسال فاکتور برای پرداخت مطمئن هستید؟')) return
+    
     try {
       for (const order of group) {
         let newSubtotal = 0
@@ -142,11 +159,11 @@ function AdminOrdersContent() {
               await supabase.from('products').update({ price: finalUnitPrice, discount_price: null }).eq('id', item.product_id)
             }
           } else if (item.item_status === 'out_of_stock') {
-            // ✅ فقط اگر ادمین خودش ناموجود کرده، موجودی کل صفر شود
+            // فقط اگر ادمین خودش ناموجود کرده، موجودی کل صفر شود
             await supabase.from('order_items').update({ item_status: 'out_of_stock' }).eq('id', item.id)
             await supabase.from('products').update({ stock: 0 }).eq('id', item.product_id)
           } else if (item.item_status === 'removed_by_customer') {
-            // ✅ اگر مشتری به خاطر تغییر قیمت حذف کرده، به موجودی کل کاری نداشته باش
+            // اگر مشتری به خاطر تغییر قیمت حذف کرده، به موجودی کل کاری نداشته باش
             await supabase.from('order_items').update({ item_status: 'removed_by_customer' }).eq('id', item.id)
           }
         }
