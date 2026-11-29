@@ -169,9 +169,9 @@ export default function CustomerOrdersPage() {
   let deductedAmount = 0
 
   if (selectedGroup) {
-    selectedGroup.orders.forEach((order: any) => {
+    selectedGroup.orders?.forEach((order: any) => {
       totalShippingCost += (order.shipping_cost || 0)
-      order.order_items.forEach((item: any) => {
+      order.order_items?.forEach((item: any) => {
         if (item.item_status === 'available') pureProductsTotal += item.total_price
         else if (item.item_status === 'out_of_stock' || item.item_status === 'removed_by_customer') deductedAmount += item.total_price;
       })
@@ -212,8 +212,8 @@ export default function CustomerOrdersPage() {
                     const isCancelled = group.status === 'cancelled'
                     
                     let groupTotal = 0;
-                    group.orders.forEach((o: any) => {
-                      o.order_items.forEach((item: any) => {
+                    group.orders?.forEach((o: any) => {
+                      o.order_items?.forEach((item: any) => {
                         if (item.item_status === 'available') groupTotal += item.total_price;
                       })
                       groupTotal += (o.shipping_cost || 0);
@@ -222,21 +222,21 @@ export default function CustomerOrdersPage() {
                     return (
                       <tr key={group.id} className="hover:bg-gray-50/50 transition-colors">
                         <td className="p-5 text-sm text-gray-800">{date}</td>
-                        <td className="p-5 font-mono text-xs text-gray-600">{group.id.split('-')[0].toUpperCase()}</td>
+                        <td className="p-5 font-mono text-xs text-gray-600">{group.id?.split('-')[0].toUpperCase()}</td>
                         <td className="p-5 font-bold text-gray-800">{groupTotal.toLocaleString()} <span className="text-xs font-normal text-gray-500">تومان</span></td>
                         <td className="p-5"><span className={`px-3 py-1.5 rounded-full text-xs font-bold ${statusInfo.color}`}>{statusInfo.text}</span></td>
                         
-                        {/* ✅ رفع مشکل کلیک با قرار دادن دکمه داخل یک div */}
                         <td className="p-5 text-center">
                           <div className="flex justify-center">
                             <button 
                               onClick={() => { 
-                                setSelectedGroup(group); 
-                                setCourierRating(group.orders[0].courier_rating || 0);
-                                setCourierComment(group.orders[0].courier_comment || '');
+                                console.log("Opening Group:", group);
+                                setSelectedGroup({ ...group }); // کپی کردن آبجکت برای اطمینان از تغییر رفرنس
+                                setCourierRating(group.orders?.[0]?.courier_rating || 0);
+                                setCourierComment(group.orders?.[0]?.courier_comment || '');
                                 setRemoveError('');
                               }}
-                              className={`px-4 py-2 rounded-xl text-sm font-bold transition-colors ${
+                              className={`px-4 py-2 rounded-xl text-sm font-bold transition-colors cursor-pointer ${
                                 isPendingPayment ? 'bg-blue-600 text-white hover:bg-blue-700 shadow-sm' : 
                                 isShipped ? 'bg-teal-600 text-white hover:bg-teal-700 shadow-sm' : 
                                 isDelivered ? 'bg-gray-800 text-white hover:bg-gray-900 shadow-sm' :
@@ -267,10 +267,10 @@ export default function CustomerOrdersPage() {
               <div>
                 <h3 className="font-bold text-lg text-gray-800">فاکتور خرید</h3>
                 <div className="flex items-center gap-2 text-xs text-gray-600 font-mono mt-0.5">
-                  <span className="bg-gray-100 px-2 py-0.5 rounded text-gray-800">کد: {selectedGroup.id.split('-')[0].toUpperCase()}</span>
+                  <span className="bg-gray-100 px-2 py-0.5 rounded text-gray-800">کد: {selectedGroup.id?.split('-')[0].toUpperCase()}</span>
                 </div>
               </div>
-              <button onClick={() => setSelectedGroup(null)} className="text-gray-500 hover:text-red-500 bg-gray-50 p-2 rounded-full transition-colors">
+              <button onClick={() => setSelectedGroup(null)} className="text-gray-500 hover:text-red-500 bg-gray-50 p-2 rounded-full transition-colors cursor-pointer">
                 <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" /></svg>
               </button>
             </div>
@@ -286,13 +286,13 @@ export default function CustomerOrdersPage() {
                   </div>
                 )}
 
-                {selectedGroup.orders.map((order: any) => (
+                {selectedGroup.orders?.map((order: any) => (
                   <div key={order.id} className="bg-white border border-gray-200 rounded-2xl overflow-hidden shadow-sm">
                     <div className="bg-gray-50 px-4 py-3 border-b border-gray-200 flex items-center justify-between">
                       <span className="font-bold text-gray-800 text-sm">{order.stores?.name}</span>
                     </div>
                     <div className="divide-y divide-gray-100">
-                      {order.order_items.map((item: any) => {
+                      {order.order_items?.map((item: any) => {
                         const isOutOfStock = item.item_status === 'out_of_stock';
                         const isRemovedByCustomer = item.item_status === 'removed_by_customer';
                         const isUnavailable = isOutOfStock || isRemovedByCustomer;
@@ -321,19 +321,19 @@ export default function CustomerOrdersPage() {
                               {item.price_changed && item.item_status === 'available' && (
                                 <div className="mt-2 bg-red-50 border border-red-200 rounded-xl p-3 text-xs text-red-700">
                                   <p className="font-bold mb-1">قیمت این محصول توسط ادمین تغییر کرده است.</p>
-                                  <p className="mb-2">قیمت قبلی: <del>{item.old_unit_price?.toLocaleString()}</del> | قیمت جدید: <strong className="text-red-800">{item.unit_price.toLocaleString()}</strong></p>
+                                  <p className="mb-2">قیمت قبلی: <del>{item.old_unit_price?.toLocaleString()}</del> | قیمت جدید: <strong className="text-red-800">{item.unit_price?.toLocaleString()}</strong></p>
                                   <div className="flex gap-2">
                                     <button 
                                       onClick={() => handleApprovePrice(item.id)} 
                                       disabled={processingItem === item.id}
-                                      className="bg-green-600 text-white px-3 py-1.5 rounded-lg font-bold hover:bg-green-700 transition-colors flex-1 md:flex-none"
+                                      className="bg-green-600 text-white px-3 py-1.5 rounded-lg font-bold hover:bg-green-700 transition-colors flex-1 md:flex-none cursor-pointer"
                                     >
                                       {processingItem === item.id ? '...' : 'تایید قیمت جدید'}
                                     </button>
                                     <button 
                                       onClick={() => handleRemoveItem(item)} 
                                       disabled={processingItem === item.id}
-                                      className="bg-red-600 text-white px-3 py-1.5 rounded-lg font-bold hover:bg-red-700 transition-colors flex-1 md:flex-none"
+                                      className="bg-red-600 text-white px-3 py-1.5 rounded-lg font-bold hover:bg-red-700 transition-colors flex-1 md:flex-none cursor-pointer"
                                     >
                                       {processingItem === item.id ? '...' : 'حذف از فاکتور'}
                                     </button>
@@ -343,7 +343,7 @@ export default function CustomerOrdersPage() {
                             </div>
 
                             <div className="flex flex-col items-end justify-between shrink-0">
-                              <span className={`font-bold text-sm ${isUnavailable ? 'text-gray-400 line-through' : 'text-gray-800'}`}>{item.total_price.toLocaleString()}</span>
+                              <span className={`font-bold text-sm ${isUnavailable ? 'text-gray-400 line-through' : 'text-gray-800'}`}>{item.total_price?.toLocaleString()}</span>
                               <span className="text-xs text-gray-500">{item.quantity} عدد</span>
                             </div>
                           </div>
@@ -375,7 +375,7 @@ export default function CustomerOrdersPage() {
                     )}
                   </div>
 
-                  {selectedGroup.status === 'delivered' && selectedGroup.orders[0].courier && (
+                  {selectedGroup.status === 'delivered' && selectedGroup.orders?.[0]?.courier && (
                     <div className="mt-6 border-t border-gray-200 pt-4">
                       <div className="bg-indigo-50 text-indigo-800 p-3 rounded-xl text-xs mb-4 border border-indigo-100 flex items-center gap-2 font-medium">
                         <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4" /></svg>
@@ -387,7 +387,7 @@ export default function CustomerOrdersPage() {
                           <p className="text-sm font-bold text-gray-800 mb-3">به پیک امتیاز دهید:</p>
                           <div className="flex gap-1 mb-3" dir="ltr">
                             {[1, 2, 3, 4, 5].map(star => (
-                              <button key={star} onClick={() => setCourierRating(star)} className="focus:outline-none hover:scale-110 transition-transform">
+                              <button key={star} onClick={() => setCourierRating(star)} className="focus:outline-none hover:scale-110 transition-transform cursor-pointer">
                                 <svg className={`h-8 w-8 ${courierRating >= star ? 'text-yellow-400' : 'text-gray-300'}`} fill="currentColor" viewBox="0 0 20 20">
                                   <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z" />
                                 </svg>
@@ -395,7 +395,7 @@ export default function CustomerOrdersPage() {
                             ))}
                           </div>
                           <textarea value={courierComment} onChange={(e) => setCourierComment(e.target.value)} rows={2} placeholder="نظر خود درباره پیک (اختیاری)..." className="w-full text-xs p-2 rounded-lg border border-gray-300 outline-none mb-2 resize-none text-gray-800" />
-                          <button onClick={handleSubmitCourierRating} disabled={submittingRating} className="w-full bg-indigo-600 text-white py-2 rounded-lg text-xs font-bold hover:bg-indigo-700 transition-colors">
+                          <button onClick={handleSubmitCourierRating} disabled={submittingRating} className="w-full bg-indigo-600 text-white py-2 rounded-lg text-xs font-bold hover:bg-indigo-700 transition-colors cursor-pointer">
                             {submittingRating ? 'در حال ثبت...' : 'ثبت امتیاز'}
                           </button>
                         </div>
@@ -421,7 +421,7 @@ export default function CustomerOrdersPage() {
                   )}
                   
                   {selectedGroup.status === 'shipped' && (
-                    <button onClick={handleConfirmReceipt} className="w-full bg-teal-600 text-white py-3 rounded-xl font-bold text-sm hover:bg-teal-700 transition-colors shadow-md">✓ تأیید دریافت</button>
+                    <button onClick={handleConfirmReceipt} className="w-full bg-teal-600 text-white py-3 rounded-xl font-bold text-sm hover:bg-teal-700 transition-colors shadow-md cursor-pointer">✓ تأیید دریافت</button>
                   )}
                 </div>
               </div>
@@ -442,7 +442,7 @@ export default function CustomerOrdersPage() {
                 </p>
                 <button 
                   onClick={() => setSelectedGroup(null)} 
-                  className="w-full bg-gray-800 text-white py-4 rounded-xl font-bold hover:bg-gray-900 transition-colors shadow-md"
+                  className="w-full bg-gray-800 text-white py-4 rounded-xl font-bold hover:bg-gray-900 transition-colors shadow-md cursor-pointer"
                 >
                   متوجه شدم
                 </button>
@@ -464,7 +464,7 @@ export default function CustomerOrdersPage() {
             </div>
             
             <div className="p-6">
-              {selectedGroup.orders[0].courier ? (
+              {selectedGroup.orders?.[0]?.courier ? (
                 <>
                   <div className="flex items-center gap-3 bg-gray-50 p-3 rounded-xl mb-6 border border-gray-100">
                     <div className="w-10 h-10 bg-indigo-100 text-indigo-600 rounded-full flex items-center justify-center font-black">
@@ -478,7 +478,7 @@ export default function CustomerOrdersPage() {
 
                   <div className="flex justify-center gap-2 mb-6" dir="ltr">
                     {[1, 2, 3, 4, 5].map(star => (
-                      <button key={star} onClick={() => setCourierRating(star)} className="focus:outline-none hover:scale-110 transition-transform">
+                      <button key={star} onClick={() => setCourierRating(star)} className="focus:outline-none hover:scale-110 transition-transform cursor-pointer">
                         <svg className={`h-10 w-10 ${courierRating >= star ? 'text-yellow-400' : 'text-gray-300'}`} fill="currentColor" viewBox="0 0 20 20">
                           <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z" />
                         </svg>
@@ -495,7 +495,7 @@ export default function CustomerOrdersPage() {
                   />
                   
                   <div className="flex gap-2">
-                    <button onClick={handleSubmitCourierRating} disabled={submittingRating} className="w-full bg-indigo-600 text-white py-3 rounded-xl font-bold hover:bg-indigo-700 transition-colors shadow-md">
+                    <button onClick={handleSubmitCourierRating} disabled={submittingRating} className="w-full bg-indigo-600 text-white py-3 rounded-xl font-bold hover:bg-indigo-700 transition-colors shadow-md cursor-pointer">
                       {submittingRating ? 'در حال ثبت...' : 'ثبت امتیاز و پایان'}
                     </button>
                     <button 
@@ -504,7 +504,7 @@ export default function CustomerOrdersPage() {
                         setSelectedGroup(null);
                         fetchMyOrders();
                       }} 
-                      className="px-6 bg-gray-100 text-gray-700 py-3 rounded-xl font-bold hover:bg-gray-200 transition-colors"
+                      className="px-6 bg-gray-100 text-gray-700 py-3 rounded-xl font-bold hover:bg-gray-200 transition-colors cursor-pointer"
                     >
                       بعداً
                     </button>
@@ -515,7 +515,7 @@ export default function CustomerOrdersPage() {
                   <p className="text-gray-700 mb-6">پیکی برای این سفارش ثبت نشده است.</p>
                   <button 
                     onClick={() => { setShowRatingModal(false); setSelectedGroup(null); fetchMyOrders(); }} 
-                    className="w-full bg-gray-800 text-white py-3 rounded-xl font-bold hover:bg-black transition-colors"
+                    className="w-full bg-gray-800 text-white py-3 rounded-xl font-bold hover:bg-black transition-colors cursor-pointer"
                   >
                     متوجه شدم
                   </button>
@@ -532,4 +532,4 @@ export default function CustomerOrdersPage() {
       `}</style>
     </div>
   )
-} 
+}
