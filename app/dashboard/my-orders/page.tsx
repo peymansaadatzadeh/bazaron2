@@ -181,6 +181,12 @@ export default function CustomerOrdersPage() {
 
   return (
     <div dir="rtl" className="min-h-screen bg-gray-50 p-4 sm:p-8">
+      
+      {/* ✅ نوار قرمز تست برای اطمینان از دیپلوی شدن */}
+      <div className="bg-red-500 text-white text-center py-2 rounded-xl mb-4 font-bold text-sm shadow-md animate-pulse">
+        نسخه جدید (تست دیپلوی) - اگر این متن را می‌بینید یعنی کدها آپدیت شده‌اند
+      </div>
+
       <div className="max-w-5xl mx-auto">
         <div className="flex justify-between items-center mb-8 bg-white p-5 rounded-3xl shadow-sm border border-gray-100">
           <h1 className="text-2xl font-bold text-gray-800">سفارش‌های من</h1>
@@ -231,7 +237,7 @@ export default function CustomerOrdersPage() {
                             <button 
                               onClick={() => { 
                                 console.log("Opening Group:", group);
-                                setSelectedGroup({ ...group }); // کپی کردن آبجکت برای اطمینان از تغییر رفرنس
+                                setSelectedGroup({ ...group }); 
                                 setCourierRating(group.orders?.[0]?.courier_rating || 0);
                                 setCourierComment(group.orders?.[0]?.courier_comment || '');
                                 setRemoveError('');
